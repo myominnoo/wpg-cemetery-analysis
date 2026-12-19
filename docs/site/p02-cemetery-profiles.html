@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P2 Cemetery profiles | Burial Records</title>
+<style>
+:root {
+  --fg: #1b1f23;
+  --muted: #5b6670;
+  --bg: #fff;
+  --accent: #1f5f73;
+  --line: #e3e7ea;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fg: #e6e9ec;
+    --muted: #9aa5ae;
+    --bg: #111417;
+    --accent: #7fb8c9;
+    --line: #262c31;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--fg);
+  background: var(--bg);
+}
+main { max-width: 760px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+a { color: var(--accent); }
+nav a { color: var(--muted); text-decoration: none; font-size: 0.9rem; }
+h1 { font-size: 1.9rem; margin: 0.25rem 0 0.5rem; line-height: 1.2; }
+h2 {
+  font-size: 1.15rem;
+  margin: 2.5rem 0 0.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+h3 { font-size: 1rem; margin: 1.5rem 0 0.25rem; }
+.kicker {
+  margin: 1.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.lede { margin: 0; color: var(--muted); }
+.headline { font-size: 1.05rem; }
+.pending { color: var(--muted); font-style: italic; }
+figure { margin: 1.5rem 0; }
+svg { max-width: 100%; height: auto; }
+figcaption { color: var(--muted); font-size: 0.9rem; }
+.scroll { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+th, td {
+  padding: 0.4rem 0.5rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+pre {
+  padding: 0.9rem;
+  overflow: auto;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+button.copy {
+  float: right;
+  padding: 0.1rem 0.5rem;
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+}
+footer { margin-top: 3rem; color: var(--muted); font-size: 0.85rem; }
+ul.plain { list-style: none; padding: 0; }
+ul.plain li { padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<main>
+<nav><a href="index.html">&larr; All projects</a></nav>
+<header><p class="kicker">P2 &middot; Implemented</p><h1>Cemetery profiles</h1><p class="lede">How do volume and age at death differ by cemetery?</p></header>
+<section><h2>Executive summary</h2><p class="pending">Results pending. Run <code>R/p02_cemetery_profiles.R</code> after the data download.</p></section>
+<section><h2>Figures and tables</h2><p class="pending">No figures or tables yet. Results appear after the script runs on the data.</p></section>
+<section><h2>Code walkthrough</h2><p>Source: <code>R/p02_cemetery_profiles.R</code>.</p><h3>1. Load the data</h3><p>Read the CSV and parse the dates. Age is assumed to be age at death. Confirm this.</p><pre><code>burials &lt;- read_burials()</code></pre>
+<h3>2. Summarise each cemetery</h3><p>Count records and describe the age at death for each cemetery. Ages outside 0 to 115 are excluded from the age summary.</p><pre><code>by_cemetery &lt;- burials |&gt;
+  mutate(age_valid = if_else(age &gt;= 0 &amp; age &lt;= 115, age, NA_real_)) |&gt;
+  group_by(cemetery) |&gt;
+  summarise(
+    n = n(),
+    n_age_known = sum(!is.na(age_valid)),
+    median_age = median(age_valid, na.rm = TRUE),
+    q1_age = quantile(age_valid, 0.25, na.rm = TRUE),
+    q3_age = quantile(age_valid, 0.75, na.rm = TRUE),
+    .groups = &quot;drop&quot;
+  ) |&gt;
+  arrange(desc(n))</code></pre>
+<h3>3. Count records per year by cemetery</h3><p>Group deaths by year of death. Years with fewer than 5 records per cemetery are dropped.</p><pre><code>yearly_volume &lt;- burials |&gt;
+  filter(!is.na(date_of_death)) |&gt;
+  count(cemetery, year = year(date_of_death), name = &quot;n&quot;) |&gt;
+  suppress_small()</code></pre>
+<h3>4. Draw the age distribution chart</h3><p>Box plots show the middle half of ages and the median for each cemetery.</p><pre><code>p_age &lt;- burials |&gt;
+  mutate(age_valid = if_else(age &gt;= 0 &amp; age &lt;= 115, age, NA_real_)) |&gt;
+  filter(!is.na(age_valid)) |&gt;
+  ggplot(aes(fct_reorder(cemetery, age_valid, .fun = median), age_valid)) +
+  geom_boxplot(fill = &quot;grey92&quot;, colour = site_colours[[&quot;main&quot;]], outlier.alpha = 0.2) +
+  coord_flip() +
+  labs(
+    title = &quot;Age at death by cemetery&quot;,
+    subtitle = &quot;Box shows the middle half of ages. Line shows the median.&quot;,
+    x = NULL,
+    y = &quot;Age&quot;
+  ) +
+  theme_site()</code></pre>
+<h3>5. Draw the yearly volume chart</h3><p>One line per cemetery, by year of death.</p><pre><code>p_volume &lt;- yearly_volume |&gt;
+  ggplot(aes(year, n, colour = cemetery)) +
+  geom_line(linewidth = 0.7) +
+  labs(
+    title = &quot;Records per year by cemetery&quot;,
+    subtitle = &quot;Year of death. Years with fewer than 5 records are not shown.&quot;,
+    x = NULL,
+    y = &quot;Records&quot;,
+    colour = NULL
+  ) +
+  theme_site()</code></pre>
+<h3>6. Save the outputs</h3><p>Save the tables, both charts, and a summary for the site.</p><pre><code>save_table(by_cemetery, project, &quot;cemetery_summary&quot;)
+save_table(yearly_volume, project, &quot;yearly_volume&quot;)
+save_figure(p_age, project, &quot;age_by_cemetery&quot;, height = 3)
+save_figure(p_volume, project, &quot;yearly_volume&quot;)
+
+largest &lt;- by_cemetery |&gt; slice_head(n = 1)
+
+save_summary(
+  list(
+    n_cemeteries = nrow(by_cemetery),
+    headline = as.character(glue(
+      &quot;{largest$cemetery} has the most records ({format(largest$n, big.mark = ',')}). &quot;,
+      &quot;Median age at death ranges from {round(min(by_cemetery$median_age, na.rm = TRUE), 1)} &quot;,
+      &quot;to {round(max(by_cemetery$median_age, na.rm = TRUE), 1)} across cemeteries.&quot;
+    ))
+  ),
+  project
+)</code></pre></section>
+<footer><p>Data: City of Winnipeg Open Data, dataset iibp-28fx (Canada Open Government Licence - Winnipeg). Code: <code>R/p02_cemetery_profiles.R</code>.</p><p>Built 2026-12-19 with R 4.6.2.</p></footer>
+</main>
+<script>
+// Adds a copy button to each code block. No other scripts are used.
+document.querySelectorAll("pre").forEach(function (block) {
+  var button = document.createElement("button");
+  button.className = "copy";
+  button.textContent = "Copy";
+  button.onclick = function () {
+    navigator.clipboard.writeText(block.innerText);
+    button.textContent = "Copied";
+    setTimeout(function () { button.textContent = "Copy"; }, 1500);
+  };
+  block.before(button);
+});
+</script>
+</body>
+</html>
+

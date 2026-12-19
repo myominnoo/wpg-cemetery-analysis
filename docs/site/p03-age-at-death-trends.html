@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P3 Age at death trends | Burial Records</title>
+<style>
+:root {
+  --fg: #1b1f23;
+  --muted: #5b6670;
+  --bg: #fff;
+  --accent: #1f5f73;
+  --line: #e3e7ea;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fg: #e6e9ec;
+    --muted: #9aa5ae;
+    --bg: #111417;
+    --accent: #7fb8c9;
+    --line: #262c31;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--fg);
+  background: var(--bg);
+}
+main { max-width: 760px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+a { color: var(--accent); }
+nav a { color: var(--muted); text-decoration: none; font-size: 0.9rem; }
+h1 { font-size: 1.9rem; margin: 0.25rem 0 0.5rem; line-height: 1.2; }
+h2 {
+  font-size: 1.15rem;
+  margin: 2.5rem 0 0.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+h3 { font-size: 1rem; margin: 1.5rem 0 0.25rem; }
+.kicker {
+  margin: 1.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.lede { margin: 0; color: var(--muted); }
+.headline { font-size: 1.05rem; }
+.pending { color: var(--muted); font-style: italic; }
+figure { margin: 1.5rem 0; }
+svg { max-width: 100%; height: auto; }
+figcaption { color: var(--muted); font-size: 0.9rem; }
+.scroll { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+th, td {
+  padding: 0.4rem 0.5rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+pre {
+  padding: 0.9rem;
+  overflow: auto;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+button.copy {
+  float: right;
+  padding: 0.1rem 0.5rem;
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+}
+footer { margin-top: 3rem; color: var(--muted); font-size: 0.85rem; }
+ul.plain { list-style: none; padding: 0; }
+ul.plain li { padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<main>
+<nav><a href="index.html">&larr; All projects</a></nav>
+<header><p class="kicker">P3 &middot; Implemented</p><h1>Age at death trends</h1><p class="lede">How does the median age at death change by decade?</p></header>
+<section><h2>Executive summary</h2><p class="pending">Results pending. Run <code>R/p03_age_trends.R</code> after the data download.</p></section>
+<section><h2>Figures and tables</h2><p class="pending">No figures or tables yet. Results appear after the script runs on the data.</p></section>
+<section><h2>Code walkthrough</h2><p>Source: <code>R/p03_age_trends.R</code>.</p><h3>1. Load the data</h3><p>Read the CSV and parse the dates.</p><pre><code>burials &lt;- read_burials()</code></pre>
+<h3>2. Keep valid ages and deaths with a known date</h3><p>Ages outside 0 to 115 and records without a death date are excluded.</p><pre><code>valid &lt;- burials |&gt;
+  filter(!is.na(date_of_death), !is.na(age), age &gt;= 0, age &lt;= 115)</code></pre>
+<h3>3. Summarise age by decade of death</h3><p>Group deaths into decades. Decades with fewer than 5 records are dropped.</p><pre><code>by_decade &lt;- valid |&gt;
+  mutate(decade = floor(year(date_of_death) / 10) * 10) |&gt;
+  group_by(decade) |&gt;
+  summarise(
+    n = n(),
+    median_age = median(age),
+    q1_age = quantile(age, 0.25),
+    q3_age = quantile(age, 0.75),
+    .groups = &quot;drop&quot;
+  ) |&gt;
+  suppress_small()</code></pre>
+<h3>4. Draw the median age trend</h3><p>The line shows the median age for each decade. The band shows the middle half of ages.</p><pre><code>p_trend &lt;- by_decade |&gt;
+  ggplot(aes(decade, median_age)) +
+  geom_ribbon(aes(ymin = q1_age, ymax = q3_age), fill = &quot;grey90&quot;) +
+  geom_line(colour = site_colours[[&quot;main&quot;]], linewidth = 0.8) +
+  geom_point(colour = site_colours[[&quot;main&quot;]], size = 2) +
+  labs(
+    title = &quot;Median age at death by decade&quot;,
+    subtitle = paste(
+      &quot;Band shows the middle half of ages.&quot;,
+      &quot;Decades with fewer than 5 records are not shown.&quot;
+    ),
+    x = &quot;Decade of death&quot;,
+    y = &quot;Age&quot;
+  ) +
+  theme_site()</code></pre>
+<h3>5. Save the outputs</h3><p>Save the table, the chart, and a summary for the site.</p><pre><code>save_table(by_decade, project, &quot;age_by_decade&quot;)
+save_figure(p_trend, project, &quot;age_trend&quot;)
+
+first_decade &lt;- by_decade |&gt; slice_min(decade, n = 1)
+last_decade &lt;- by_decade |&gt; slice_max(decade, n = 1)
+
+save_summary(
+  list(
+    n_decades = nrow(by_decade),
+    headline = as.character(glue(
+      &quot;Median age at death was {first_decade$median_age} in the {first_decade$decade}s &quot;,
+      &quot;and {last_decade$median_age} in the {last_decade$decade}s.&quot;
+    ))
+  ),
+  project
+)</code></pre></section>
+<footer><p>Data: City of Winnipeg Open Data, dataset iibp-28fx (Canada Open Government Licence - Winnipeg). Code: <code>R/p03_age_trends.R</code>.</p><p>Built 2026-12-19 with R 4.6.2.</p></footer>
+</main>
+<script>
+// Adds a copy button to each code block. No other scripts are used.
+document.querySelectorAll("pre").forEach(function (block) {
+  var button = document.createElement("button");
+  button.className = "copy";
+  button.textContent = "Copy";
+  button.onclick = function () {
+    navigator.clipboard.writeText(block.innerText);
+    button.textContent = "Copied";
+    setTimeout(function () { button.textContent = "Copy"; }, 1500);
+  };
+  block.before(button);
+});
+</script>
+</body>
+</html>
+

@@ -1,0 +1,8 @@
+data/raw/
+outputs/
+renv/library/
+renv/python/
+.Rhistory
+.RData
+.Rproj.user/
+.DS_Store

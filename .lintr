@@ -1,0 +1,9 @@
+# lintr settings for the R scripts in R/.
+# Packages are attached in R/common.R, which each script sources. lintr cannot
+# see those attachments, so object_usage_linter is off to avoid false alarms.
+# Long lines are allowed up to 100 characters, because glue templates are long.
+linters: linters_with_defaults(
+    line_length_linter(100),
+    object_usage_linter = NULL
+  )
+encoding: "UTF-8"

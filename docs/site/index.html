@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Burial records analysis | Burial Records</title>
+<style>
+:root {
+  --fg: #1b1f23;
+  --muted: #5b6670;
+  --bg: #fff;
+  --accent: #1f5f73;
+  --line: #e3e7ea;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fg: #e6e9ec;
+    --muted: #9aa5ae;
+    --bg: #111417;
+    --accent: #7fb8c9;
+    --line: #262c31;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--fg);
+  background: var(--bg);
+}
+main { max-width: 760px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+a { color: var(--accent); }
+nav a { color: var(--muted); text-decoration: none; font-size: 0.9rem; }
+h1 { font-size: 1.9rem; margin: 0.25rem 0 0.5rem; line-height: 1.2; }
+h2 {
+  font-size: 1.15rem;
+  margin: 2.5rem 0 0.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+h3 { font-size: 1rem; margin: 1.5rem 0 0.25rem; }
+.kicker {
+  margin: 1.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.lede { margin: 0; color: var(--muted); }
+.headline { font-size: 1.05rem; }
+.pending { color: var(--muted); font-style: italic; }
+figure { margin: 1.5rem 0; }
+svg { max-width: 100%; height: auto; }
+figcaption { color: var(--muted); font-size: 0.9rem; }
+.scroll { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+th, td {
+  padding: 0.4rem 0.5rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+pre {
+  padding: 0.9rem;
+  overflow: auto;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+button.copy {
+  float: right;
+  padding: 0.1rem 0.5rem;
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+}
+footer { margin-top: 3rem; color: var(--muted); font-size: 0.85rem; }
+ul.plain { list-style: none; padding: 0; }
+ul.plain li { padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<main>
+<header><p class="kicker">Winnipeg cemeteries</p><h1>Burial records analysis</h1><p class="lede">Counts, trends, and data checks for the City of Winnipeg burial records.</p></header>
+<section><h2>Data status</h2><p>Data not yet analysed. Results appear after the scripts run on the downloaded data.</p><p class="pending">Aggregates only. Individual names are not published.</p></section>
+<section><h2>Projects</h2><ul class="plain"><li><a href="p01-monthly-counts.html">P1 &middot; Monthly counts</a><br><span class="lede">When do deaths and burials peak across the year?</span><br><small>Implemented</small></li><li><a href="p02-cemetery-profiles.html">P2 &middot; Cemetery profiles</a><br><span class="lede">How do volume and age at death differ by cemetery?</span><br><small>Implemented</small></li><li><a href="p03-age-at-death-trends.html">P3 &middot; Age at death trends</a><br><span class="lede">How does the median age at death change by decade?</span><br><small>Implemented</small></li><li><a href="p04-death-to-burial-lag.html">P4 &middot; Death-to-burial lag</a><br><span class="lede">How many days pass between death and burial?</span><br><small>Implemented</small></li><li><a href="p05-data-quality-audit.html">P5 &middot; Data quality audit</a><br><span class="lede">Are there missing ages, duplicate IDs, or burial dates before death dates?</span><br><small>Implemented</small></li><li><a href="p06-section-occupancy.html">P6 &middot; Section occupancy</a><br><span class="lede">How full is each section?</span><br><small>Planned</small></li><li><a href="p07-name-trends-aggregates-only.html">P7 &middot; Name trends (aggregates only)</a><br><span class="lede">How do common given names and maiden name use change by decade?</span><br><small>Planned, needs privacy review</small></li><li><a href="p08-vital-statistics-rates.html">P8 &middot; Vital statistics rates</a><br><span class="lede">What are age-specific death rates per year?</span><br><small>Planned, needs population data</small></li><li><a href="p10-genealogy-family-links.html">P10 &middot; Genealogy (family links)</a><br><span class="lede">Can records be grouped into likely families?</span><br><small>TBD, to be reconsidered</small></li><li><a href="p11-burials-per-population.html">P11 &middot; Burials per population</a><br><span class="lede">How do burial counts change relative to city population?</span><br><small>Planned</small></li><li><a href="p12-burial-age-vs-census-age.html">P12 &middot; Burial age vs census age</a><br><span class="lede">Does the burial age mix differ from the census age structure?</span><br><small>Planned</small></li><li><a href="p13-cemetery-access-map.html">P13 &middot; Cemetery access map</a><br><span class="lede">How do roads, cycling routes, and parks serve each cemetery?</span><br><small>Planned, needs cemetery coordinates</small></li><li><a href="p14-burial-surges-and-health-events.html">P14 &middot; Burial surges and health events</a><br><span class="lede">Do burial peaks match health protection events?</span><br><small>Planned</small></li><li><a href="p15-seasonal-burials-and-weather.html">P15 &middot; Seasonal burials and weather</a><br><span class="lede">Do winter months show more burials?</span><br><small>Planned, weather data not in City catalog</small></li><li><a href="p16-cemetery-neighbourhood-context.html">P16 &middot; Cemetery neighbourhood context</a><br><span class="lede">What is the census context near each cemetery?</span><br><small>Planned</small></li><li>P9 &middot; Dashboard<br><span class="lede">Summary of the implemented projects.</span><br><small>This page</small></li></ul></section>
+<footer><p>Data: City of Winnipeg Open Data, dataset iibp-28fx (Canada Open Government Licence - Winnipeg).</p><p>Built 2026-12-19 with R 4.6.2.</p></footer>
+</main>
+<script>
+// Adds a copy button to each code block. No other scripts are used.
+document.querySelectorAll("pre").forEach(function (block) {
+  var button = document.createElement("button");
+  button.className = "copy";
+  button.textContent = "Copy";
+  button.onclick = function () {
+    navigator.clipboard.writeText(block.innerText);
+    button.textContent = "Copied";
+    setTimeout(function () { button.textContent = "Copy"; }, 1500);
+  };
+  block.before(button);
+});
+</script>
+</body>
+</html>
+

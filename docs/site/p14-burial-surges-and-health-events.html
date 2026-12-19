@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P14 Burial surges and health events | Burial Records</title>
+<style>
+:root {
+  --fg: #1b1f23;
+  --muted: #5b6670;
+  --bg: #fff;
+  --accent: #1f5f73;
+  --line: #e3e7ea;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fg: #e6e9ec;
+    --muted: #9aa5ae;
+    --bg: #111417;
+    --accent: #7fb8c9;
+    --line: #262c31;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--fg);
+  background: var(--bg);
+}
+main { max-width: 760px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+a { color: var(--accent); }
+nav a { color: var(--muted); text-decoration: none; font-size: 0.9rem; }
+h1 { font-size: 1.9rem; margin: 0.25rem 0 0.5rem; line-height: 1.2; }
+h2 {
+  font-size: 1.15rem;
+  margin: 2.5rem 0 0.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+h3 { font-size: 1rem; margin: 1.5rem 0 0.25rem; }
+.kicker {
+  margin: 1.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.lede { margin: 0; color: var(--muted); }
+.headline { font-size: 1.05rem; }
+.pending { color: var(--muted); font-style: italic; }
+figure { margin: 1.5rem 0; }
+svg { max-width: 100%; height: auto; }
+figcaption { color: var(--muted); font-size: 0.9rem; }
+.scroll { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+th, td {
+  padding: 0.4rem 0.5rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+pre {
+  padding: 0.9rem;
+  overflow: auto;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+button.copy {
+  float: right;
+  padding: 0.1rem 0.5rem;
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+}
+footer { margin-top: 3rem; color: var(--muted); font-size: 0.85rem; }
+ul.plain { list-style: none; padding: 0; }
+ul.plain li { padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<main>
+<nav><a href="index.html">&larr; All projects</a></nav>
+<header><p class="kicker">P14 &middot; Planned</p><h1>Burial surges and health events</h1><p class="lede">Do burial peaks match health protection events?</p></header>
+<section><h2>Executive summary</h2><p class="pending">Status: planned. No analysis yet.</p></section>
+<section><h2>Figures and tables</h2><p class="pending">Not yet analysed.</p></section>
+<section><h2>Code walkthrough</h2><p class="pending">No code yet.</p></section>
+<footer><p>Data: City of Winnipeg Open Data, dataset iibp-28fx (Canada Open Government Licence - Winnipeg).</p><p>Built 2026-12-19 with R 4.6.2.</p></footer>
+</main>
+<script>
+// Adds a copy button to each code block. No other scripts are used.
+document.querySelectorAll("pre").forEach(function (block) {
+  var button = document.createElement("button");
+  button.className = "copy";
+  button.textContent = "Copy";
+  button.onclick = function () {
+    navigator.clipboard.writeText(block.innerText);
+    button.textContent = "Copied";
+    setTimeout(function () { button.textContent = "Copy"; }, 1500);
+  };
+  block.before(button);
+});
+</script>
+</body>
+</html>
+
